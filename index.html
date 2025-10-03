@@ -8,10 +8,18 @@
     :root{--ink:#e5e7eb;--muted:#9fb0c4;--card:#0f172a;--bg1:#0a0f1f;--bg2:#101227}
     *{box-sizing:border-box}
     html,body{height:100%}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",Helvetica,Arial;
-      background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%);color:var(--ink);display:grid;place-items:center;padding:24px}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",Helvetica,Arial;
+      background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%);
+      color:var(--ink);
+      min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:38px; /* ≈ 1 cm d'écart entre la carte et les logos */
+      padding:24px
+    }
     .card{width:min(780px,95vw);background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.25);
-      border-radius:20px;padding:24px 24px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative}
+      border-radius:20px;padding:24px 24px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
     header{margin-bottom:8px}
     h1{margin:0 0 4px;font-size:clamp(20px,3.2vw,28px)}
     p.sub{margin:.25rem 0 1rem;color:var(--muted)}
@@ -29,32 +37,32 @@
     .unk{background:rgba(148,163,184,.1)}
     .grid{margin-top:10px;display:grid;grid-template-columns:140px 1fr;gap:6px 12px;align-items:center}
     .k{color:var(--muted)}
-    .logos-row{display:flex;justify-content:flex-end;margin-top:14px}
-    .logos-box{background:#fff;border-radius:12px;padding:6px 10px;display:flex;gap:10px;align-items:center;
+    footer{margin-top:14px;color:#8fa0b4;font-size:12px;display:flex;justify-content:flex-start;align-items:center}
+
+    /* Brandbar outside, left-aligned, signature under logos */
+    .brandbar{width:min(780px,95vw);display:flex;justify-content:flex-start;align-items:flex-start}
+    .brand-left{display:flex;flex-direction:column;gap:6px}
+    .sig{color:#8fa0b4;font-size:12px;opacity:.9}
+    .logos-box{background:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;
       border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-    .logos-box img{height:34px;object-fit:contain}
-    footer{margin-top:14px;color:#8fa0b4;font-size:12px;display:flex;justify-content:space-between;align-items:center}
-    .sig{opacity:.85}
+    .logos-box img{height:68px;object-fit:contain}
+
+    @media (max-width:600px){
+      .grid{grid-template-columns:120px 1fr}
+      .logos-box img{height:56px}
+    }
   </style>
 </head>
 <body>
   <div class="card">
       <header>
         <h1>Déterminer la zone à partir du code postal</h1>
-        <p class="sub">Tapez un <strong>code postal</strong> (France) et obtenez la <strong>Zone&nbsp;1</strong> ou <strong>Zone&nbsp;2</strong> selon la <strong>cartographie&nbsp;IKEA</strong>.</p>
+        <p class="sub">Tapez un <strong>code postal</strong> et obtenez la <strong>Zone&nbsp;1</strong> ou <strong>Zone&nbsp;2</strong> selon la <strong>cartographie&nbsp;IKEA</strong>.</p>
       </header>
 
       <div class="row">
         <input id="cp" class="input" inputmode="numeric" autocomplete="postal-code" placeholder="Ex. 75001" maxlength="5" aria-label="Code postal (5 chiffres)">
-        <button class="btn" id="detect">Déterminer</button>
         <button class="btn" id="clear">Effacer</button>
-      </div>
-
-      <div class="logos-row">
-        <div class="logos-box">
-          <img src="https://static.wixstatic.com/media/9c09bd_496f69fb4b774aed984aea7e5ab641b3~mv2.png" alt="Logo 1">
-          <img src="https://static.wixstatic.com/media/9c09bd_f194dd571faa4340bc9ee8b11d86d743~mv2.png" alt="Logo 2">
-        </div>
       </div>
 
       <div id="depinfo" class="small" style="margin-top:8px;color:#9fb0c4"></div>
@@ -68,8 +76,18 @@
 
       <footer>
         <span id="count"></span>
-        <span class="sig">Par CBAT CONSULTING</span>
       </footer>
+  </div>
+
+  <!-- Brandbar OUTSIDE -->
+  <div class="brandbar">
+      <div class="brand-left">
+        <div class="logos-box">
+          <img src="https://static.wixstatic.com/media/9c09bd_496f69fb4b774aed984aea7e5ab641b3~mv2.png" alt="Logo 1">
+          <img src="https://static.wixstatic.com/media/9c09bd_f194dd571faa4340bc9ee8b11d86d743~mv2.png" alt="Logo 2">
+        </div>
+        <div class="sig">Par CBAT CONSULTING</div>
+      </div>
   </div>
 
   <script>
@@ -110,9 +128,10 @@
       }
     }
 
-    $("#detect").addEventListener("click", ()=> show(cpInput.value));
-    $("#clear").addEventListener("click", ()=> { cpInput.value=""; show(""); cpInput.focus(); });
+    // Auto-détection au fil de la saisie + Enter pour forcer l'affichage
     cpInput.addEventListener("input", ()=> { cpInput.value = sanitizeCP(cpInput.value); show(cpInput.value); });
+    cpInput.addEventListener("keydown", (e)=>{ if(e.key==="Enter") show(cpInput.value); });
+    $("#clear").addEventListener("click", ()=> { cpInput.value=""; show(""); cpInput.focus(); });
   </script>
 </body>
 </html>
